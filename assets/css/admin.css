@@ -49,6 +49,31 @@
 	border-radius: 3px;
 }
 
+
+.mlon-uploaded-to-col,
+.mlon-uploaded-to {
+	min-width: 160px;
+}
+
+.mlon-uploaded-to a {
+	text-decoration: none;
+}
+
+.mlon-uploaded-to a:hover {
+	text-decoration: underline;
+}
+
+.mlon-parent-meta {
+	margin-top: 4px;
+	font-size: 11px;
+	color: #646970;
+}
+
+.mlon-unattached {
+	color: #646970;
+	font-style: italic;
+}
+
 .mlon-id {
 	font-size: 11px;
 	color: #646970;

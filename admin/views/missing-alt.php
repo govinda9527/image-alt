@@ -51,6 +51,7 @@ $images = mlon_get_missing_alt_images( $current_page, $per_page );
 				<th class="mlon-check"><input type="checkbox" id="mlon-select-all"></th>
 				<th class="mlon-image">Image</th>
 				<th>Filename</th>
+				<th class="mlon-uploaded-to-col">Uploaded To</th>
 				<th>Suggested ALT</th>
 				<th>Suggested Caption</th>
 				<th>Suggested Description</th>
@@ -75,6 +76,34 @@ $images = mlon_get_missing_alt_images( $current_page, $per_page );
 				)
 			);
 			$edit_url = get_edit_post_link( $attachment_id );
+
+			/*
+			 * WordPress stores the attachment's original "Uploaded to" relationship
+			 * in post_parent. This identifies the post, page, or CPT the image was
+			 * attached to when uploaded/associated in the Media Library.
+			 */
+			$parent_id         = ! empty( $image->post_parent ) ? absint( $image->post_parent ) : 0;
+			$parent_post       = $parent_id ? get_post( $parent_id ) : null;
+			$parent_title      = '';
+			$parent_type_label = '';
+			$parent_edit_url   = '';
+
+			if ( $parent_post && 'trash' !== $parent_post->post_status ) {
+				$parent_title = get_the_title( $parent_id );
+
+				if ( '' === trim( (string) $parent_title ) ) {
+					$parent_title = sprintf( 'Untitled #%d', $parent_id );
+				}
+
+				$parent_type        = get_post_type( $parent_id );
+				$post_type_object   = $parent_type ? get_post_type_object( $parent_type ) : null;
+				$parent_type_label  = ( $post_type_object && isset( $post_type_object->labels->singular_name ) )
+					? $post_type_object->labels->singular_name
+					: ( $parent_type ? ucfirst( $parent_type ) : 'Content' );
+				$parent_edit_url    = get_edit_post_link( $parent_id );
+			} else {
+				$parent_post = null;
+			}
 			?>
 			<tr data-id="<?php echo esc_attr( $attachment_id ); ?>">
 				<td>
@@ -90,6 +119,24 @@ $images = mlon_get_missing_alt_images( $current_page, $per_page );
 				<td>
 					<strong><?php echo esc_html( $filename ); ?></strong>
 					<div class="mlon-id">ID: <?php echo esc_html( $attachment_id ); ?></div>
+				</td>
+				<td class="mlon-uploaded-to">
+					<?php if ( $parent_post ) : ?>
+						<?php if ( $parent_edit_url ) : ?>
+							<a href="<?php echo esc_url( $parent_edit_url ); ?>">
+								<strong><?php echo esc_html( $parent_title ); ?></strong>
+							</a>
+						<?php else : ?>
+							<strong><?php echo esc_html( $parent_title ); ?></strong>
+						<?php endif; ?>
+
+						<div class="mlon-parent-meta">
+							<?php echo esc_html( $parent_type_label ); ?>
+							&middot; ID: <?php echo esc_html( $parent_id ); ?>
+						</div>
+					<?php else : ?>
+						<span class="mlon-unattached">Unattached</span>
+					<?php endif; ?>
 				</td>
 				<td>
 					<input type="text" class="mlon-input mlon-alt" value="<?php echo esc_attr( $suggested ); ?>">

@@ -20,6 +20,7 @@ function mlon_get_missing_alt_images( $page = 1, $per_page = 25 ) {
 			p.ID,
 			p.post_date,
 			p.post_title,
+			p.post_parent,
 			pm.meta_value AS alt_text
 		FROM {$wpdb->posts} AS p
 		LEFT JOIN {$wpdb->postmeta} AS pm
