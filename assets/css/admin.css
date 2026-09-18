@@ -1,11 +1,19 @@
-.mlon-toolbar {
+.mlon-tabs {
+	margin: 18px 0 20px;
+}
+
+.mlon-tab-content {
+	margin-top: 20px;
+}
+
+.mlon-toolbar,
+.mlon-large-summary {
 	display: flex;
 	align-items: center;
 	gap: 15px;
 	margin: 20px 0;
 	flex-wrap: wrap;
 }
-
 
 .mlon-stat {
 	background: #fff;
@@ -14,22 +22,24 @@
 	padding: 10px 15px;
 }
 
-
 .mlon-stat strong {
 	font-size: 20px;
 	margin-right: 5px;
 }
 
-
 .mlon-check {
 	width: 35px;
 }
-
 
 .mlon-image {
 	width: 105px;
 }
 
+.mlon-size-col,
+.mlon-dim-col,
+.mlon-pixels-col {
+	width: 130px;
+}
 
 .mlon-thumb {
 	width: 90px;
@@ -39,71 +49,73 @@
 	border-radius: 3px;
 }
 
-
 .mlon-id {
 	font-size: 11px;
 	color: #646970;
 	margin-top: 4px;
 }
 
-
 .mlon-input {
 	width: 100%;
 	box-sizing: border-box;
 }
 
-
 .mlon-description {
 	resize: vertical;
 }
-
 
 .mlon-saving {
 	opacity: .5;
 	pointer-events: none;
 }
 
-
 .mlon-success-row {
 	background: #edfaef !important;
 }
-
 
 .mlon-message-success {
 	border-left-color: #00a32a !important;
 }
 
-
 .mlon-message-error {
 	border-left-color: #d63638 !important;
 }
 
-
-.mlon-tab-content {
-	margin-top: 20px;
-}
-
-
-.mlon-filter-form {
+.mlon-large-filters {
 	display: flex;
 	align-items: flex-end;
-	gap: 15px;
+	gap: 12px;
+	padding: 15px;
+	background: #fff;
+	border: 1px solid #dcdcde;
 	flex-wrap: wrap;
-	margin: 20px 0;
 }
 
-
-.mlon-filter-form label {
+.mlon-large-filters label {
 	display: flex;
 	flex-direction: column;
 	gap: 5px;
 }
 
+.mlon-large-filters label > span {
+	font-weight: 600;
+}
+
+.mlon-large-filters input[type="number"] {
+	width: 130px;
+}
+
+.mlon-filter-action {
+	padding-bottom: 1px;
+}
+
+.mlon-large-note {
+	margin: 10px 0 16px;
+}
 
 .tablenav-pages {
 	margin-top: 15px;
 }
-
 
 .tablenav-pages .page-numbers {
 	display: inline-block;
@@ -115,9 +127,16 @@
 	border-radius: 3px;
 }
 
-
 .tablenav-pages .current {
 	background: #2271b1;
 	border-color: #2271b1;
 	color: #fff;
+}
+
+@media (max-width: 960px) {
+	.mlon-missing-table,
+	.mlon-large-table {
+		display: block;
+		overflow-x: auto;
+	}
 }

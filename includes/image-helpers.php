@@ -4,36 +4,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-
 /**
- * Generate readable image text from filename.
+ * Generate readable metadata text from an image filename.
  */
 function mlon_generate_clean_image_name( $filename ) {
-
-	$name = pathinfo(
-		$filename,
-		PATHINFO_FILENAME
-	);
+	$name = pathinfo( $filename, PATHINFO_FILENAME );
 
 	$name = str_replace(
-		array(
-			'-',
-			'_',
-			'+',
-			'.',
-			'@',
-			'#',
-			'%',
-			'&',
-		),
+		array( '-', '_', '+', '.', '@', '#', '%', '&' ),
 		' ',
 		$name
 	);
 
-
-	/**
-	 * Common camera/system prefixes.
-	 */
 	$prefixes = array(
 		'IMG',
 		'DSC',
@@ -48,78 +30,32 @@ function mlon_generate_clean_image_name( $filename ) {
 	);
 
 	foreach ( $prefixes as $prefix ) {
-
 		$name = preg_replace(
-			'/\b' .
-			preg_quote( $prefix, '/' ) .
-			'\b/i',
+			'/\b' . preg_quote( $prefix, '/' ) . '\b/i',
 			' ',
 			$name
 		);
 	}
 
-
-	/**
-	 * Remove dates.
-	 */
 	$name = preg_replace(
 		'/\b(?:19|20)\d{2}(?:[-_\s]?(?:0[1-9]|1[0-2]))?(?:[-_\s]?(?:0[1-9]|[12]\d|3[01]))?\b/',
 		' ',
 		$name
 	);
 
-
-	/**
-	 * Remove standalone numbers.
-	 */
-	$name = preg_replace(
-		'/\b\d+\b/',
-		' ',
-		$name
-	);
-
-
-	/**
-	 * Remove special characters.
-	 */
-	$name = preg_replace(
-		'/[^\p{L}\p{N}\s]/u',
-		' ',
-		$name
-	);
-
-
-	/**
-	 * Normalize spaces.
-	 */
-	$name = preg_replace(
-		'/\s+/u',
-		' ',
-		$name
-	);
-
+	$name = preg_replace( '/\b\d+\b/', ' ', $name );
+	$name = preg_replace( '/[^\p{L}\p{N}\s]/u', ' ', $name );
+	$name = preg_replace( '/\s+/u', ' ', $name );
 	$name = trim( $name );
 
-
-	/**
-	 * Convert to title case.
-	 */
-	if ( function_exists( 'mb_convert_case' ) ) {
-
+	if ( function_exists( 'mb_convert_case' ) && function_exists( 'mb_strtolower' ) ) {
 		$name = mb_convert_case(
-			mb_strtolower(
-				$name,
-				'UTF-8'
-			),
+			mb_strtolower( $name, 'UTF-8' ),
 			MB_CASE_TITLE,
 			'UTF-8'
 		);
-
 	} else {
-
-		$name = ucwords(
-			strtolower( $name )
-		);
+		$name = ucwords( strtolower( $name ) );
 	}
 
 	return $name;

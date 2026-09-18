@@ -4,130 +4,142 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-
 $per_page = 25;
 
+$current_page = isset( $_GET['paged'] )
+	? max( 1, absint( $_GET['paged'] ) )
+	: 1;
 
-$current_page =
-	isset( $_GET['paged'] )
-		? max(
-			1,
-			absint(
-				$_GET['paged']
-			)
-		)
-		: 1;
+$total_missing = mlon_get_missing_alt_count();
+$total_pages   = max( 1, (int) ceil( $total_missing / $per_page ) );
 
-
-$total_missing =
-	mlon_get_missing_alt_count();
-
-
-$total_pages = max(
-	1,
-	(int) ceil(
-		$total_missing /
-		$per_page
-	)
-);
-
-
-if (
-	$current_page >
-	$total_pages
-) {
-
-	$current_page =
-		$total_pages;
+if ( $current_page > $total_pages ) {
+	$current_page = $total_pages;
 }
 
-
-$images =
-	mlon_get_missing_alt_images(
-		$current_page,
-		$per_page
-	);
-
+$images = mlon_get_missing_alt_images( $current_page, $per_page );
 ?>
+
 <div class="mlon-toolbar">
-
 	<div class="mlon-stat">
-
-		<strong>
-			<?php
-			echo esc_html(
-				number_format_i18n(
-					$total_missing
-				)
-			);
-			?>
-		</strong>
-
-		<span>
-			images missing ALT
-		</span>
-
+		<strong><?php echo esc_html( number_format_i18n( $total_missing ) ); ?></strong>
+		<span>images missing ALT</span>
 	</div>
 
+	<div class="mlon-stat">
+		Page <strong><?php echo esc_html( $current_page ); ?></strong>
+		of <strong><?php echo esc_html( $total_pages ); ?></strong>
+	</div>
 
 	<?php if ( ! empty( $images ) ) : ?>
-
-		<button
-			type="button"
-			class="button button-primary"
-			id="mlon-bulk-update"
-		>
+		<button type="button" class="button button-primary" id="mlon-bulk-update">
 			Apply Selected Suggestions
 		</button>
-
 	<?php endif; ?>
-
 </div>
 
+<div id="mlon-message" class="notice inline" style="display:none;"></div>
 
-<div
-	id="mlon-message"
-	class="notice inline"
-	style="display:none;"
-></div>
-<?php
-<?php foreach ( $images as $image ) : ?>
-
-	<?php
-
-	$attachment_id =
-		(int) $image->ID;
-
-
-	$file =
-		get_attached_file(
-			$attachment_id
-		);
-
-
-	$filename =
-		$file
-			? basename( $file )
-			: $image->post_title;
-
-
-	$suggested =
-		mlon_generate_clean_image_name(
-			$filename
-		);
-
-	?>
-
-	<tr
-		data-id="<?php
-			echo esc_attr(
-				$attachment_id
+<?php if ( empty( $images ) ) : ?>
+	<div class="notice notice-success inline">
+		<p><strong>Great!</strong> No images with missing ALT text were found.</p>
+	</div>
+<?php else : ?>
+	<table class="wp-list-table widefat fixed striped mlon-missing-table">
+		<thead>
+			<tr>
+				<th class="mlon-check"><input type="checkbox" id="mlon-select-all"></th>
+				<th class="mlon-image">Image</th>
+				<th>Filename</th>
+				<th>Suggested ALT</th>
+				<th>Suggested Caption</th>
+				<th>Suggested Description</th>
+				<th>Uploaded</th>
+				<th>Action</th>
+			</tr>
+		</thead>
+		<tbody>
+		<?php foreach ( $images as $image ) : ?>
+			<?php
+			$attachment_id = (int) $image->ID;
+			$file          = get_attached_file( $attachment_id );
+			$filename      = $file ? basename( $file ) : $image->post_title;
+			$suggested     = mlon_generate_clean_image_name( $filename );
+			$thumbnail     = wp_get_attachment_image(
+				$attachment_id,
+				array( 100, 80 ),
+				false,
+				array(
+					'class' => 'mlon-thumb',
+					'alt'   => '',
+				)
 			);
-		?>"
-	>
+			$edit_url = get_edit_post_link( $attachment_id );
+			?>
+			<tr data-id="<?php echo esc_attr( $attachment_id ); ?>">
+				<td>
+					<input type="checkbox" class="mlon-select" value="<?php echo esc_attr( $attachment_id ); ?>">
+				</td>
+				<td class="mlon-image">
+					<?php if ( $edit_url ) : ?>
+						<a href="<?php echo esc_url( $edit_url ); ?>"><?php echo wp_kses_post( $thumbnail ); ?></a>
+					<?php else : ?>
+						<?php echo wp_kses_post( $thumbnail ); ?>
+					<?php endif; ?>
+				</td>
+				<td>
+					<strong><?php echo esc_html( $filename ); ?></strong>
+					<div class="mlon-id">ID: <?php echo esc_html( $attachment_id ); ?></div>
+				</td>
+				<td>
+					<input type="text" class="mlon-input mlon-alt" value="<?php echo esc_attr( $suggested ); ?>">
+				</td>
+				<td>
+					<input type="text" class="mlon-input mlon-caption" value="<?php echo esc_attr( $suggested ); ?>">
+				</td>
+				<td>
+					<textarea class="mlon-input mlon-description" rows="3"><?php echo esc_textarea( $suggested ); ?></textarea>
+				</td>
+				<td>
+					<?php echo esc_html( mysql2date( get_option( 'date_format' ), $image->post_date ) ); ?>
+				</td>
+				<td>
+					<button type="button" class="button mlon-save">Save</button>
+					<?php if ( $edit_url ) : ?>
+						<p><a href="<?php echo esc_url( $edit_url ); ?>">Edit Media</a></p>
+					<?php endif; ?>
+				</td>
+			</tr>
+		<?php endforeach; ?>
+		</tbody>
+	</table>
 
-		<!-- existing table cells -->
-
-	</tr>
-
-<?php endforeach; ?>
+	<?php if ( $total_pages > 1 ) : ?>
+		<div class="tablenav bottom">
+			<div class="tablenav-pages">
+				<?php
+				echo wp_kses_post(
+					paginate_links(
+						array(
+							'base'      => add_query_arg(
+								array(
+									'page'  => 'mlon-missing-alt',
+									'view'  => 'missing-alt',
+									'paged' => '%#%',
+								),
+								admin_url( 'options-general.php' )
+							),
+							'format'    => '',
+							'current'   => $current_page,
+							'total'     => $total_pages,
+							'prev_text' => '&laquo; Previous',
+							'next_text' => 'Next &raquo;',
+							'type'      => 'plain',
+						)
+					)
+				);
+				?>
+			</div>
+		</div>
+	<?php endif; ?>
+<?php endif; ?>
