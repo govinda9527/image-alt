@@ -3,7 +3,7 @@
  * Plugin Name: MLON Missing Image ALT Text
  * Plugin URI: https://mountainlodgesofnepal.com/
  * Description: Production-safe admin tool for finding images with missing ALT text and generating cleaned filename-based ALT, caption, and description suggestions.
- * Version: 2.1.0
+ * Version: 2.1.1
  * Author: Mountain Lodges of Nepal
  * Author URI: https://mountainlodgesofnepal.com/
  * License: GPL-2.0-or-later
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * =========================================================
  */
 
-define( 'MLON_MISSING_ALT_VERSION', '2.1.0' );
+define( 'MLON_MISSING_ALT_VERSION', '2.1.1' );
 
 
 /**
@@ -1497,6 +1497,8 @@ function mlon_render_missing_alt_page() {
 
 					}
 				);
+
+			}
 
 		}
 	);
