@@ -165,6 +165,7 @@ $page_images = array_slice( $images, $offset, $per_page );
 			<tr>
 				<th class="mlon-image">Image</th>
 				<th>Filename</th>
+				<th class="mlon-uploaded-to-col">Uploaded To</th>
 				<th class="mlon-size-col">File Size</th>
 				<th class="mlon-dim-col">Dimensions</th>
 				<th class="mlon-pixels-col">Megapixels</th>
@@ -188,6 +189,35 @@ $page_images = array_slice( $images, $offset, $per_page );
 			$edit_url   = get_edit_post_link( $attachment_id );
 			$file_url   = wp_get_attachment_url( $attachment_id );
 			$megapixels = $image['pixels'] > 0 ? $image['pixels'] / 1000000 : 0;
+
+			/* Original post/page/CPT this image was uploaded to. */
+			$parent_id = isset( $image['parent_id'] )
+				? absint( $image['parent_id'] )
+				: 0;
+
+			$parent_post = $parent_id ? get_post( $parent_id ) : null;
+			$parent_title = '';
+			$parent_type_label = '';
+			$parent_edit_url = '';
+
+			if ( $parent_post && 'trash' !== $parent_post->post_status ) {
+				$parent_title = get_the_title( $parent_id );
+
+				if ( '' === trim( $parent_title ) ) {
+					$parent_title = sprintf( 'Untitled #%d', $parent_id );
+				}
+
+				$parent_type = get_post_type( $parent_id );
+				$post_type_object = get_post_type_object( $parent_type );
+
+				if ( $post_type_object && isset( $post_type_object->labels->singular_name ) ) {
+					$parent_type_label = $post_type_object->labels->singular_name;
+				} else {
+					$parent_type_label = $parent_type ? ucfirst( $parent_type ) : 'Content';
+				}
+
+				$parent_edit_url = get_edit_post_link( $parent_id );
+			}
 			?>
 			<tr>
 				<td class="mlon-image">
@@ -203,6 +233,26 @@ $page_images = array_slice( $images, $offset, $per_page );
 					<strong><?php echo esc_html( $image['filename'] ); ?></strong>
 					<div class="mlon-id">ID: <?php echo esc_html( $attachment_id ); ?></div>
 				</td>
+
+				<td class="mlon-uploaded-to">
+					<?php if ( $parent_post && 'trash' !== $parent_post->post_status ) : ?>
+						<?php if ( $parent_edit_url ) : ?>
+							<a href="<?php echo esc_url( $parent_edit_url ); ?>">
+								<strong><?php echo esc_html( $parent_title ); ?></strong>
+							</a>
+						<?php else : ?>
+							<strong><?php echo esc_html( $parent_title ); ?></strong>
+						<?php endif; ?>
+
+						<div class="mlon-parent-meta">
+							<?php echo esc_html( $parent_type_label ); ?>
+							&middot; ID: <?php echo esc_html( $parent_id ); ?>
+						</div>
+					<?php else : ?>
+						<span class="mlon-unattached">Unattached</span>
+					<?php endif; ?>
+				</td>
+
 				<td>
 					<strong><?php echo esc_html( size_format( $image['file_size'], 2 ) ); ?></strong>
 					<div class="mlon-id"><?php echo esc_html( number_format_i18n( $image['file_size'] ) ); ?> bytes</div>

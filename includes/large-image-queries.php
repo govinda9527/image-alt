@@ -15,6 +15,7 @@ function mlon_get_large_image_inventory() {
 			p.ID,
 			p.post_date,
 			p.post_title,
+			p.post_parent,
 			file_meta.meta_value AS attached_file,
 			image_meta.meta_value AS attachment_metadata
 		FROM {$wpdb->posts} AS p
@@ -82,6 +83,7 @@ function mlon_get_large_image_inventory() {
 			'id'        => (int) $row->ID,
 			'title'     => (string) $row->post_title,
 			'date'      => (string) $row->post_date,
+			'parent_id' => (int) $row->post_parent,
 			'file'      => $relative_file,
 			'filename'  => '' !== $relative_file ? basename( $relative_file ) : (string) $row->post_title,
 			'file_size' => $file_size,

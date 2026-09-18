@@ -1,5 +1,5 @@
 MLON Missing Image ALT Text
-Version 2.3.1
+Version 2.3.2
 
 Admin location:
 Settings > Missing Alt Config
@@ -17,7 +17,7 @@ Refactored structure:
 - admin/: page shell and separate views.
 - assets/: standalone admin CSS and JavaScript.
 
-Changelog 2.3.1:
+Changelog 2.3.2:
 - Moved admin page to Settings > Missing Alt Config.
 - Split the monolithic plugin into focused files.
 - Moved inline JavaScript and CSS to dedicated asset files.
