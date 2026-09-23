@@ -2,8 +2,8 @@
 /**
  * Plugin Name: MLON Missing Image ALT Text
  * Plugin URI: https://mountainlodgesofnepal.com/
- * Description: Admin tool for missing ALT text, Groq AI-generated image metadata, original upload relationships, and oversized-image auditing.
- * Version: 2.5.0
+ * Description: Admin tool for missing ALT text, Rank Math keyword-aware Groq AI image metadata, original upload relationships, and oversized-image auditing.
+ * Version: 2.6.0
  * Author: Mountain Lodges of Nepal
  * Author URI: https://mountainlodgesofnepal.com/
  * License: GPL-2.0-or-later
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MLON_MISSING_ALT_VERSION', '2.5.0' );
+define( 'MLON_MISSING_ALT_VERSION', '2.6.0' );
 define( 'MLON_MISSING_ALT_FILE', __FILE__ );
 define( 'MLON_MISSING_ALT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MLON_MISSING_ALT_URL', plugin_dir_url( __FILE__ ) );

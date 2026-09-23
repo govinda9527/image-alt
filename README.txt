@@ -1,7 +1,7 @@
 MLON Missing Image ALT Text
 ===========================
 
-Version 2.5.0
+Version 2.6.0
 
 Admin utility for Mountain Lodges of Nepal.
 
@@ -15,6 +15,8 @@ Features
 - Display original Uploaded To Post/Page/CPT relationship.
 - Audit large images by file size and dimensions.
 - AI-generated ALT, caption, and description suggestions using Groq vision.
+- Rank Math focus-keyword awareness for AI-generated image metadata.
+- Primary focus keyword displayed in the Missing ALT table; secondary keywords shown as context.
 - Individual or sequential selected-image AI generation.
 - AI output is review-first and is never auto-saved.
 
@@ -32,6 +34,7 @@ Open Settings > Missing Alt Config > AI Settings to choose:
 - ALT maximum length.
 - Output language.
 - Whether to use the original Uploaded To title/type as supporting context.
+- Whether to use Rank Math focus keywords from the original parent content as SEO context.
 
 AI requests use the WordPress "large" image URL when available, then fall back to the original attachment URL.
 Generated metadata is inserted into the editable fields and must be reviewed and saved by an administrator.

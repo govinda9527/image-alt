@@ -252,3 +252,35 @@
 	border-top: 1px solid #dcdcde;
 	max-width: 760px;
 }
+
+
+/* Rank Math focus keyword context */
+.mlon-focus-keyword {
+	margin-top: 8px;
+	padding-top: 6px;
+	border-top: 1px solid #dcdcde;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.mlon-focus-keyword span {
+	display: block;
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: .03em;
+	text-transform: uppercase;
+	color: #646970;
+}
+
+.mlon-focus-keyword strong {
+	display: block;
+	margin-top: 2px;
+	color: #1d2327;
+}
+
+.mlon-secondary-keywords {
+	margin-top: 4px;
+	font-size: 10px;
+	line-height: 1.35;
+	color: #646970;
+}

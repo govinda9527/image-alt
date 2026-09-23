@@ -8,6 +8,7 @@ $model          = mlon_ai_get_model();
 $alt_max        = mlon_ai_sanitize_alt_length( get_option( 'mlon_ai_alt_max_length', 125 ) );
 $language       = mlon_ai_sanitize_language( get_option( 'mlon_ai_language', 'English' ) );
 $use_parent     = (bool) get_option( 'mlon_ai_use_parent_context', 1 );
+$use_keywords   = (bool) get_option( 'mlon_ai_use_focus_keywords', 1 );
 $api_configured = mlon_ai_is_configured();
 $key_source     = mlon_ai_get_api_key_source();
 ?>
@@ -99,6 +100,20 @@ $key_source     = mlon_ai_get_api_key_source();
 						Use the original Uploaded To Post/Page/CPT title and type as supporting context.
 					</label>
 					<p class="description">The prompt tells the model not to treat filename or parent content as proof of what is visible.</p>
+
+					<br>
+
+					<input type="hidden" name="mlon_ai_use_focus_keywords" value="0">
+					<label>
+						<input
+							type="checkbox"
+							name="mlon_ai_use_focus_keywords"
+							value="1"
+							<?php checked( $use_keywords, true ); ?>
+						>
+						Use Rank Math focus keywords from the original Uploaded To Post/Page/CPT as SEO context.
+					</label>
+					<p class="description">The first Rank Math keyword is treated as primary. Additional keywords are context-only and are not forced into generated metadata.</p>
 				</td>
 			</tr>
 		</table>
@@ -109,7 +124,7 @@ $key_source     = mlon_ai_get_api_key_source();
 	<div class="mlon-ai-help">
 		<h3>How Groq generation works</h3>
 		<p>
-			The plugin sends the WordPress <code>large</code> image URL (falling back to the original URL), filename, and optional Uploaded To context to Groq. It requests strict structured JSON containing ALT, caption, and description. Generated text remains unsaved until an administrator explicitly saves it.
+			The plugin sends the WordPress <code>large</code> image URL (falling back to the original URL), filename, optional Uploaded To context, and optional Rank Math focus-keyword context to Groq. It requests strict structured JSON containing ALT, caption, and description. Generated text remains unsaved until an administrator explicitly saves it.
 		</p>
 		<p>
 			Bulk AI generation runs one image at a time to reduce simultaneous API requests. Groq account rate limits and quotas still apply.

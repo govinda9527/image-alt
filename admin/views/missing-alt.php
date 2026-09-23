@@ -115,6 +115,10 @@ $ai_settings_url = add_query_arg(
 			$parent_type_label = '';
 			$parent_edit_url   = '';
 
+			$focus_keywords = $parent_id
+				? mlon_ai_get_focus_keywords( $parent_id )
+				: array( 'primary' => '', 'secondary' => array(), 'all' => array() );
+
 			if ( $parent_post && 'trash' !== $parent_post->post_status ) {
 				$parent_title = get_the_title( $parent_id );
 
@@ -161,6 +165,19 @@ $ai_settings_url = add_query_arg(
 							<?php echo esc_html( $parent_type_label ); ?>
 							&middot; ID: <?php echo esc_html( $parent_id ); ?>
 						</div>
+
+						<?php if ( ! empty( $focus_keywords['primary'] ) ) : ?>
+							<div class="mlon-focus-keyword">
+								<span>Focus:</span>
+								<strong><?php echo esc_html( $focus_keywords['primary'] ); ?></strong>
+							</div>
+						<?php endif; ?>
+
+						<?php if ( ! empty( $focus_keywords['secondary'] ) ) : ?>
+							<div class="mlon-secondary-keywords">
+								Secondary: <?php echo esc_html( implode( ', ', $focus_keywords['secondary'] ) ); ?>
+							</div>
+						<?php endif; ?>
 					<?php else : ?>
 						<span class="mlon-unattached">Unattached</span>
 					<?php endif; ?>
