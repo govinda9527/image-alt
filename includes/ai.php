@@ -16,7 +16,7 @@ function mlon_register_ai_settings() {
 		array(
 			'type'              => 'string',
 			'sanitize_callback' => 'mlon_ai_sanitize_model',
-			'default'           => 'gpt-5.6-luna',
+			'default'           => 'qwen/qwen3.8-27b',
 		)
 	);
 
@@ -27,16 +27,6 @@ function mlon_register_ai_settings() {
 			'type'              => 'integer',
 			'sanitize_callback' => 'mlon_ai_sanitize_alt_length',
 			'default'           => 125,
-		)
-	);
-
-	register_setting(
-		'mlon_ai_settings',
-		'mlon_ai_image_detail',
-		array(
-			'type'              => 'string',
-			'sanitize_callback' => 'mlon_ai_sanitize_image_detail',
-			'default'           => 'auto',
 		)
 	);
 
@@ -62,18 +52,19 @@ function mlon_register_ai_settings() {
 }
 
 /**
- * Keep the model limited to known image-capable GPT-5.6 variants.
+ * Keep the model limited to the Groq vision model used by this plugin.
+ *
+ * Keeping this as a setting means a future plugin update can add another
+ * Groq vision model without changing the rest of the AI workflow.
  */
 function mlon_ai_sanitize_model( $value ) {
 	$allowed = array(
-		'gpt-5.6-luna',
-		'gpt-5.6-terra',
-		'gpt-5.6-sol',
+		'qwen/qwen3.8-27b',
 	);
 
 	$value = sanitize_text_field( $value );
 
-	return in_array( $value, $allowed, true ) ? $value : 'gpt-5.6-luna';
+	return in_array( $value, $allowed, true ) ? $value : 'qwen/qwen3.8-27b';
 }
 
 /**
@@ -83,16 +74,6 @@ function mlon_ai_sanitize_alt_length( $value ) {
 	$value = absint( $value );
 
 	return min( 250, max( 60, $value ) );
-}
-
-/**
- * Sanitize image detail level accepted by the Responses API.
- */
-function mlon_ai_sanitize_image_detail( $value ) {
-	$allowed = array( 'auto', 'low', 'high' );
-	$value   = sanitize_key( $value );
-
-	return in_array( $value, $allowed, true ) ? $value : 'auto';
 }
 
 /**
@@ -121,23 +102,23 @@ function mlon_ai_sanitize_checkbox( $value ) {
 }
 
 /**
- * Return the configured OpenAI API key without exposing it in admin markup.
+ * Return the configured Groq API key without exposing it in admin markup.
  *
  * Supported sources, in priority order:
- * 1. MLON_OPENAI_API_KEY constant.
- * 2. OPENAI_API_KEY constant.
- * 3. OPENAI_API_KEY environment variable.
- * 4. mlon_openai_api_key filter for advanced integrations.
+ * 1. MLON_GROQ_API_KEY constant.
+ * 2. GROQ_API_KEY constant.
+ * 3. GROQ_API_KEY environment variable.
+ * 4. mlon_groq_api_key filter for advanced integrations.
  */
 function mlon_ai_get_api_key() {
 	$key = '';
 
-	if ( defined( 'MLON_OPENAI_API_KEY' ) && MLON_OPENAI_API_KEY ) {
-		$key = (string) MLON_OPENAI_API_KEY;
-	} elseif ( defined( 'OPENAI_API_KEY' ) && OPENAI_API_KEY ) {
-		$key = (string) OPENAI_API_KEY;
+	if ( defined( 'MLON_GROQ_API_KEY' ) && MLON_GROQ_API_KEY ) {
+		$key = (string) MLON_GROQ_API_KEY;
+	} elseif ( defined( 'GROQ_API_KEY' ) && GROQ_API_KEY ) {
+		$key = (string) GROQ_API_KEY;
 	} else {
-		$environment_key = getenv( 'OPENAI_API_KEY' );
+		$environment_key = getenv( 'GROQ_API_KEY' );
 
 		if ( false !== $environment_key ) {
 			$key = (string) $environment_key;
@@ -149,7 +130,7 @@ function mlon_ai_get_api_key() {
 	/**
 	 * Allow advanced sites to provide the key through a custom integration.
 	 */
-	$key = apply_filters( 'mlon_openai_api_key', $key );
+	$key = apply_filters( 'mlon_groq_api_key', $key );
 
 	return is_string( $key ) ? trim( $key ) : '';
 }
@@ -165,18 +146,18 @@ function mlon_ai_is_configured() {
  * Describe where the API key is coming from without returning the key itself.
  */
 function mlon_ai_get_api_key_source() {
-	if ( defined( 'MLON_OPENAI_API_KEY' ) && MLON_OPENAI_API_KEY ) {
-		return 'MLON_OPENAI_API_KEY in wp-config.php';
+	if ( defined( 'MLON_GROQ_API_KEY' ) && MLON_GROQ_API_KEY ) {
+		return 'MLON_GROQ_API_KEY in wp-config.php';
 	}
 
-	if ( defined( 'OPENAI_API_KEY' ) && OPENAI_API_KEY ) {
-		return 'OPENAI_API_KEY constant';
+	if ( defined( 'GROQ_API_KEY' ) && GROQ_API_KEY ) {
+		return 'GROQ_API_KEY constant';
 	}
 
-	$environment_key = getenv( 'OPENAI_API_KEY' );
+	$environment_key = getenv( 'GROQ_API_KEY' );
 
 	if ( false !== $environment_key && '' !== trim( (string) $environment_key ) ) {
-		return 'OPENAI_API_KEY environment variable';
+		return 'GROQ_API_KEY environment variable';
 	}
 
 	if ( mlon_ai_is_configured() ) {
@@ -187,11 +168,11 @@ function mlon_ai_get_api_key_source() {
 }
 
 /**
- * Return the configured model.
+ * Return the configured Groq model.
  */
 function mlon_ai_get_model() {
 	return mlon_ai_sanitize_model(
-		get_option( 'mlon_ai_model', 'gpt-5.6-luna' )
+		get_option( 'mlon_ai_model', 'qwen/qwen3.8-27b' )
 	);
 }
 
@@ -248,11 +229,11 @@ function mlon_ai_get_image_context( $attachment_id ) {
 }
 
 /**
- * Extract output text from a raw Responses API response.
+ * Extract the assistant content from a Groq Chat Completions response.
  */
 function mlon_ai_extract_output_text( $response_data ) {
 	if ( ! is_array( $response_data ) ) {
-		return new WP_Error( 'mlon_ai_invalid_response', 'OpenAI returned an invalid response.' );
+		return new WP_Error( 'mlon_ai_invalid_response', 'Groq returned an invalid response.' );
 	}
 
 	if ( ! empty( $response_data['error']['message'] ) ) {
@@ -262,34 +243,14 @@ function mlon_ai_extract_output_text( $response_data ) {
 		);
 	}
 
-	if ( ! empty( $response_data['output_text'] ) && is_string( $response_data['output_text'] ) ) {
-		return trim( $response_data['output_text'] );
+	if (
+		empty( $response_data['choices'][0]['message']['content'] ) ||
+		! is_string( $response_data['choices'][0]['message']['content'] )
+	) {
+		return new WP_Error( 'mlon_ai_empty_response', 'Groq returned no generated metadata.' );
 	}
 
-	if ( empty( $response_data['output'] ) || ! is_array( $response_data['output'] ) ) {
-		return new WP_Error( 'mlon_ai_empty_response', 'OpenAI returned no generated metadata.' );
-	}
-
-	foreach ( $response_data['output'] as $output_item ) {
-		if ( empty( $output_item['content'] ) || ! is_array( $output_item['content'] ) ) {
-			continue;
-		}
-
-		foreach ( $output_item['content'] as $content ) {
-			if ( isset( $content['type'], $content['text'] ) && 'output_text' === $content['type'] ) {
-				return trim( (string) $content['text'] );
-			}
-
-			if ( isset( $content['type'], $content['refusal'] ) && 'refusal' === $content['type'] ) {
-				return new WP_Error(
-					'mlon_ai_refusal',
-					sanitize_text_field( (string) $content['refusal'] )
-				);
-			}
-		}
-	}
-
-	return new WP_Error( 'mlon_ai_empty_response', 'OpenAI returned no generated metadata.' );
+	return trim( $response_data['choices'][0]['message']['content'] );
 }
 
 /**
@@ -311,10 +272,14 @@ function mlon_ai_generate_image_metadata( $attachment_id ) {
 	if ( '' === $api_key ) {
 		return new WP_Error(
 			'mlon_missing_api_key',
-			'OpenAI API key is not configured. Open AI Settings for setup instructions.'
+			'Groq API key is not configured. Open AI Settings for setup instructions.'
 		);
 	}
 
+	/**
+	 * Use WordPress's generated large size when available so the AI request
+	 * does not unnecessarily send a very large original image URL.
+	 */
 	$image_url = wp_get_attachment_image_url( $attachment_id, 'large' );
 
 	if ( ! $image_url ) {
@@ -328,7 +293,6 @@ function mlon_ai_generate_image_metadata( $attachment_id ) {
 	$image_url      = esc_url_raw( $image_url );
 	$context        = mlon_ai_get_image_context( $attachment_id );
 	$alt_max_length = mlon_ai_sanitize_alt_length( get_option( 'mlon_ai_alt_max_length', 125 ) );
-	$image_detail   = mlon_ai_sanitize_image_detail( get_option( 'mlon_ai_image_detail', 'auto' ) );
 	$language       = mlon_ai_sanitize_language( get_option( 'mlon_ai_language', 'English' ) );
 
 	$context_lines = array();
@@ -351,6 +315,7 @@ function mlon_ai_generate_image_metadata( $attachment_id ) {
 
 	$prompt = sprintf(
 		"Analyze this website image and generate accessible WordPress image metadata in %s.\n\n" .
+		"Return only the structured fields requested by the JSON schema.\n\n" .
 		"ALT text rules:\n" .
 		"- Describe the image's important visible content and purpose concisely.\n" .
 		"- Maximum %d characters.\n" .
@@ -375,26 +340,27 @@ function mlon_ai_generate_image_metadata( $attachment_id ) {
 
 	$request_body = array(
 		'model' => mlon_ai_get_model(),
-		'store' => false,
-		'input' => array(
+		'messages' => array(
 			array(
 				'role'    => 'user',
 				'content' => array(
 					array(
-						'type' => 'input_text',
+						'type' => 'text',
 						'text' => $prompt,
 					),
 					array(
-						'type'      => 'input_image',
-						'image_url' => $image_url,
-						'detail'    => $image_detail,
+						'type'      => 'image_url',
+						'image_url' => array(
+							'url' => $image_url,
+						),
 					),
 				),
 			),
 		),
-		'text'  => array(
-			'format' => array(
-				'type'   => 'json_schema',
+		'reasoning_effort' => 'none',
+		'response_format'  => array(
+			'type'        => 'json_schema',
+			'json_schema' => array(
 				'name'   => 'mlon_image_metadata',
 				'strict' => true,
 				'schema' => array(
@@ -409,18 +375,19 @@ function mlon_ai_generate_image_metadata( $attachment_id ) {
 				),
 			),
 		),
-		'max_output_tokens' => 500,
+		'max_completion_tokens' => 500,
+		'stream'                => false,
 	);
 
 	$response = wp_remote_post(
-		'https://api.openai.com/v1/responses',
+		'https://api.groq.com/openai/v1/chat/completions',
 		array(
 			'timeout' => 60,
 			'headers' => array(
 				'Authorization' => 'Bearer ' . $api_key,
 				'Content-Type'  => 'application/json',
 			),
-			'body'    => wp_json_encode( $request_body ),
+			'body' => wp_json_encode( $request_body ),
 		)
 	);
 
@@ -433,10 +400,14 @@ function mlon_ai_generate_image_metadata( $attachment_id ) {
 	$response_data = json_decode( $response_body, true );
 
 	if ( $status_code < 200 || $status_code >= 300 ) {
-		$message = 'OpenAI API request failed.';
+		$message = 'Groq API request failed.';
 
 		if ( is_array( $response_data ) && ! empty( $response_data['error']['message'] ) ) {
 			$message = sanitize_text_field( $response_data['error']['message'] );
+		}
+
+		if ( 429 === $status_code ) {
+			$message = 'Groq rate limit reached. Please wait for your Groq quota window to reset and try again. ' . $message;
 		}
 
 		return new WP_Error( 'mlon_ai_api_error', $message );
@@ -451,7 +422,7 @@ function mlon_ai_generate_image_metadata( $attachment_id ) {
 	$metadata = json_decode( $output_text, true );
 
 	if ( ! is_array( $metadata ) ) {
-		return new WP_Error( 'mlon_ai_invalid_json', 'Unable to parse the structured AI response.' );
+		return new WP_Error( 'mlon_ai_invalid_json', 'Unable to parse the structured Groq response.' );
 	}
 
 	$alt = isset( $metadata['alt'] )

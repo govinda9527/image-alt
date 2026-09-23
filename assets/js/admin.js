@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		if (!aiConfigured) {
-			return Promise.reject(new Error(strings.aiNotConfigured || 'OpenAI API key is not configured.'));
+			return Promise.reject(new Error(strings.aiNotConfigured || 'Groq API key is not configured.'));
 		}
 
 		const originalText = button ? button.textContent : '';
@@ -263,7 +263,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			}
 
 			if (!aiConfigured) {
-				showMessage(strings.aiNotConfigured || 'OpenAI API key is not configured.', 'error');
+				showMessage(strings.aiNotConfigured || 'Groq API key is not configured.', 'error');
 				return;
 			}
 
