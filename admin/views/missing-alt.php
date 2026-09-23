@@ -12,12 +12,20 @@ $current_page = isset( $_GET['paged'] )
 
 $total_missing = mlon_get_missing_alt_count();
 $total_pages   = max( 1, (int) ceil( $total_missing / $per_page ) );
+$ai_configured = mlon_ai_is_configured();
 
 if ( $current_page > $total_pages ) {
 	$current_page = $total_pages;
 }
 
 $images = mlon_get_missing_alt_images( $current_page, $per_page );
+$ai_settings_url = add_query_arg(
+	array(
+		'page' => 'mlon-missing-alt',
+		'view' => 'ai-settings',
+	),
+	admin_url( 'options-general.php' )
+);
 ?>
 
 <div class="mlon-toolbar">
@@ -32,11 +40,34 @@ $images = mlon_get_missing_alt_images( $current_page, $per_page );
 	</div>
 
 	<?php if ( ! empty( $images ) ) : ?>
-		<button type="button" class="button button-primary" id="mlon-bulk-update">
-			Apply Selected Suggestions
+		<button
+			type="button"
+			class="button mlon-ai-bulk-generate"
+			id="mlon-ai-bulk-generate"
+			<?php disabled( ! $ai_configured ); ?>
+		>
+			Generate AI for Selected
+		</button>
+
+		<button type="button" class="button button-primary" id="mlon-bulk-save-current">
+			Save Selected Current Fields
+		</button>
+
+		<button type="button" class="button" id="mlon-bulk-update">
+			Apply Selected Filename Suggestions
 		</button>
 	<?php endif; ?>
 </div>
+
+<?php if ( ! $ai_configured && ! empty( $images ) ) : ?>
+	<div class="notice notice-warning inline mlon-ai-inline-notice">
+		<p>
+			<strong>AI generation is not configured.</strong>
+			<a href="<?php echo esc_url( $ai_settings_url ); ?>">Open AI Settings</a>
+			to add the API key setup and choose the model.
+		</p>
+	</div>
+<?php endif; ?>
 
 <div id="mlon-message" class="notice inline" style="display:none;"></div>
 
@@ -56,7 +87,7 @@ $images = mlon_get_missing_alt_images( $current_page, $per_page );
 				<th>Suggested Caption</th>
 				<th>Suggested Description</th>
 				<th>Uploaded</th>
-				<th>Action</th>
+				<th class="mlon-action-col">Action</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -77,11 +108,7 @@ $images = mlon_get_missing_alt_images( $current_page, $per_page );
 			);
 			$edit_url = get_edit_post_link( $attachment_id );
 
-			/*
-			 * WordPress stores the attachment's original "Uploaded to" relationship
-			 * in post_parent. This identifies the post, page, or CPT the image was
-			 * attached to when uploaded/associated in the Media Library.
-			 */
+			/* Original WordPress "Uploaded to" relationship. */
 			$parent_id         = ! empty( $image->post_parent ) ? absint( $image->post_parent ) : 0;
 			$parent_post       = $parent_id ? get_post( $parent_id ) : null;
 			$parent_title      = '';
@@ -95,12 +122,12 @@ $images = mlon_get_missing_alt_images( $current_page, $per_page );
 					$parent_title = sprintf( 'Untitled #%d', $parent_id );
 				}
 
-				$parent_type        = get_post_type( $parent_id );
-				$post_type_object   = $parent_type ? get_post_type_object( $parent_type ) : null;
-				$parent_type_label  = ( $post_type_object && isset( $post_type_object->labels->singular_name ) )
+				$parent_type       = get_post_type( $parent_id );
+				$post_type_object  = $parent_type ? get_post_type_object( $parent_type ) : null;
+				$parent_type_label = ( $post_type_object && isset( $post_type_object->labels->singular_name ) )
 					? $post_type_object->labels->singular_name
 					: ( $parent_type ? ucfirst( $parent_type ) : 'Content' );
-				$parent_edit_url    = get_edit_post_link( $parent_id );
+				$parent_edit_url = get_edit_post_link( $parent_id );
 			} else {
 				$parent_post = null;
 			}
@@ -150,8 +177,16 @@ $images = mlon_get_missing_alt_images( $current_page, $per_page );
 				<td>
 					<?php echo esc_html( mysql2date( get_option( 'date_format' ), $image->post_date ) ); ?>
 				</td>
-				<td>
-					<button type="button" class="button mlon-save">Save</button>
+				<td class="mlon-actions">
+					<button
+						type="button"
+						class="button mlon-ai-generate"
+						<?php disabled( ! $ai_configured ); ?>
+					>
+						Generate with AI
+					</button>
+					<button type="button" class="button button-primary mlon-save">Save</button>
+					<span class="mlon-ai-row-status" aria-live="polite"></span>
 					<?php if ( $edit_url ) : ?>
 						<p><a href="<?php echo esc_url( $edit_url ); ?>">Edit Media</a></p>
 					<?php endif; ?>
