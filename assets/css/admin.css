@@ -254,7 +254,7 @@
 }
 
 
-/* Rank Math focus keyword context */
+/* SEO focus keyword context (Rank Math / Generate SEO) */
 .mlon-focus-keyword {
 	margin-top: 8px;
 	padding-top: 6px;
@@ -283,4 +283,14 @@
 	font-size: 10px;
 	line-height: 1.35;
 	color: #646970;
+}
+
+.mlon-focus-source {
+	margin-top: 3px;
+	font-size: 10px;
+	color: #8c8f94;
+}
+
+.mlon-focus-source code {
+	font-size: 10px;
 }

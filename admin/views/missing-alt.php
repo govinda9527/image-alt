@@ -115,9 +115,9 @@ $ai_settings_url = add_query_arg(
 			$parent_type_label = '';
 			$parent_edit_url   = '';
 
-			$focus_keywords = $parent_id
-				? mlon_ai_get_focus_keywords( $parent_id )
-				: array( 'primary' => '', 'secondary' => array(), 'all' => array() );
+			$seo_keyword_sources = $parent_id
+				? mlon_ai_get_enabled_focus_keyword_sources( $parent_id )
+				: array();
 
 			if ( $parent_post && 'trash' !== $parent_post->post_status ) {
 				$parent_title = get_the_title( $parent_id );
@@ -166,18 +166,24 @@ $ai_settings_url = add_query_arg(
 							&middot; ID: <?php echo esc_html( $parent_id ); ?>
 						</div>
 
-						<?php if ( ! empty( $focus_keywords['primary'] ) ) : ?>
+						<?php foreach ( $seo_keyword_sources as $seo_source ) : ?>
 							<div class="mlon-focus-keyword">
-								<span>Focus:</span>
-								<strong><?php echo esc_html( $focus_keywords['primary'] ); ?></strong>
+								<span><?php echo esc_html( $seo_source['label'] ); ?> Focus:</span>
+								<strong><?php echo esc_html( $seo_source['primary'] ); ?></strong>
 							</div>
-						<?php endif; ?>
 
-						<?php if ( ! empty( $focus_keywords['secondary'] ) ) : ?>
-							<div class="mlon-secondary-keywords">
-								Secondary: <?php echo esc_html( implode( ', ', $focus_keywords['secondary'] ) ); ?>
-							</div>
-						<?php endif; ?>
+							<?php if ( ! empty( $seo_source['secondary'] ) ) : ?>
+								<div class="mlon-secondary-keywords">
+									Secondary: <?php echo esc_html( implode( ', ', $seo_source['secondary'] ) ); ?>
+								</div>
+							<?php endif; ?>
+
+							<?php if ( ! empty( $seo_source['source_key'] ) ) : ?>
+								<div class="mlon-focus-source" title="SEO keyword post-meta key">
+									Source: <code><?php echo esc_html( $seo_source['source_key'] ); ?></code>
+								</div>
+							<?php endif; ?>
+						<?php endforeach; ?>
 					<?php else : ?>
 						<span class="mlon-unattached">Unattached</span>
 					<?php endif; ?>
